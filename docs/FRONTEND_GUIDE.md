@@ -1019,7 +1019,9 @@ try {
 
 | 메서드 | 경로 | 인증 | 설명 |
 | --- | --- | --- | --- |
-| POST | `/api/v1/auth/signup` | 공개 | 회원가입 (USER / PROVIDER) |
+| POST | `/api/v1/auth/phone/otp` | 공개 | 휴대폰 인증번호 발송 (시연용 고정 `123456`, 문자 미발송) |
+| POST | `/api/v1/auth/phone/otp/verify` | 공개 | 인증번호 확인 → `phoneVerificationToken` (10분) |
+| POST | `/api/v1/auth/signup` | 공개 | 회원가입 (USER / PROVIDER) — `phoneVerificationToken` 필수 |
 | POST | `/api/v1/auth/login` | 공개 | 로그인 → 액세스·리프레시 토큰 |
 | POST | `/api/v1/auth/refresh` | 공개 | 토큰 재발급 (리프레시 토큰 교체) |
 | POST | `/api/v1/auth/logout` | 공개 | 로그아웃 (리프레시 토큰 폐기) |
