@@ -19,6 +19,8 @@ import com.dasisiheung.repository.MemberRepository;
 import com.dasisiheung.repository.RefreshTokenRepository;
 import com.dasisiheung.security.JwtProperties;
 import com.dasisiheung.security.JwtTokenProvider;
+import com.dasisiheung.security.PhoneVerificationProperties;
+import com.dasisiheung.security.PhoneVerificationTokenProvider;
 import com.dasisiheung.security.RefreshTokenGenerator;
 import com.dasisiheung.support.FixedClockConfig;
 import java.time.Clock;
@@ -56,11 +58,16 @@ class AuthServiceTest {
     private final JwtProperties jwtProperties = new JwtProperties(
             "test-only-jwt-secret-key-for-dasi-siheung-0123456789", Duration.ofMinutes(30), Duration.ofDays(14));
 
+    private final PhoneVerificationTokenProvider phoneVerificationTokenProvider = new PhoneVerificationTokenProvider(
+            jwtProperties, new PhoneVerificationProperties(null, null, null), clock);
+
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(memberRepository, refreshTokenRepository, passwordEncoder,
+        PhoneVerificationService phoneVerificationService = new PhoneVerificationService(
+                (phone, text) -> { }, phoneVerificationTokenProvider, new PhoneVerificationProperties(null, null, null));
+        authService = new AuthService(memberRepository, refreshTokenRepository, phoneVerificationService, passwordEncoder,
                 new JwtTokenProvider(jwtProperties, clock), refreshTokenGenerator, jwtProperties, clock);
     }
 
@@ -110,6 +117,28 @@ class AuthServiceTest {
 
             assertThatThrownBy(() -> authService.signup(signupRequest("admin@example.com", Role.ADMIN)))
                     .extracting("errorCode").isEqualTo(ErrorCode.ROLE_NOT_ALLOWED);
+        }
+
+        @Test
+        @DisplayName("다른 번호로 받은 인증 토큰이면 PHONE_VERIFICATION_MISMATCH 이고 DB 를 조회하지 않는다")
+        void phoneMismatch() {
+            SignupRequest request = new SignupRequest("user@example.com", RAW_PASSWORD, "김시흥", "010-9999-0000",
+                    phoneVerificationTokenProvider.issue("01012345678"), Role.USER);
+
+            assertThatThrownBy(() -> authService.signup(request))
+                    .extracting("errorCode").isEqualTo(ErrorCode.PHONE_VERIFICATION_MISMATCH);
+            then(memberRepository).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("인증 토큰이 위조됐으면 INVALID_PHONE_VERIFICATION")
+        void forgedVerification() {
+            SignupRequest request = new SignupRequest("user@example.com", RAW_PASSWORD, "김시흥", "010-1234-5678",
+                    "forged.token.value", Role.USER);
+
+            assertThatThrownBy(() -> authService.signup(request))
+                    .extracting("errorCode").isEqualTo(ErrorCode.INVALID_PHONE_VERIFICATION);
+            then(memberRepository).shouldHaveNoInteractions();
         }
     }
 
@@ -212,7 +241,8 @@ class AuthServiceTest {
         return member;
     }
 
-    private static SignupRequest signupRequest(String email, Role role) {
-        return new SignupRequest(email, RAW_PASSWORD, "김시흥", "010-1234-5678", role);
+    private SignupRequest signupRequest(String email, Role role) {
+        return new SignupRequest(email, RAW_PASSWORD, "김시흥", "010-1234-5678",
+                phoneVerificationTokenProvider.issue("01012345678"), role);
     }
 }

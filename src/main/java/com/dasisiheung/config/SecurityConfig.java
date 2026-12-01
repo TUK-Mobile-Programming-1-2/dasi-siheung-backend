@@ -5,6 +5,7 @@ import com.dasisiheung.security.JsonAuthenticationEntryPoint;
 import com.dasisiheung.security.JwtAuthenticationFilter;
 import com.dasisiheung.security.JwtProperties;
 import com.dasisiheung.security.JwtTokenProvider;
+import com.dasisiheung.security.PhoneVerificationProperties;
 import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  */
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, PhoneVerificationProperties.class})
 @RequiredArgsConstructor
 public class SecurityConfig {
 

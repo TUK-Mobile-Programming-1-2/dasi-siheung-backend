@@ -58,6 +58,11 @@ app:
     secret: ${JWT_SECRET:}
     access-token-validity: ${JWT_ACCESS_TOKEN_VALIDITY:30m}
     refresh-token-validity: ${JWT_REFRESH_TOKEN_VALIDITY:14d}
+  phone-verification:
+    # 회원가입 휴대폰 인증. 시연용으로 문자를 보내지 않고 고정 인증번호를 쓴다. (숫자 6자리)
+    fixed-code: ${OTP_FIXED_CODE:123456}
+    code-validity: 3m
+    token-validity: 10m
   storage:
     # local: 로컬 디스크(build/local-storage) / supabase: Supabase Storage (운영)
     provider: ${STORAGE_PROVIDER:local}

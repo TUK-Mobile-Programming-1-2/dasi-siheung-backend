@@ -23,6 +23,7 @@
 | 서버 주소 | `https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app` |
 | Swagger UI | [/swagger-ui.html](https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app/swagger-ui.html) |
 | 비밀번호 | **모든 계정 `demo1234!`** |
+| 휴대폰 인증번호 | 직접 가입할 때 **항상 `123456`** (문자는 오지 않음) |
 | 이메일 형식 | `{아이디}@demo.dasisiheung.com` |
 | 데이터가 만들어지는 때 | 시연 데이터 설정이 켜진 뒤 **처음 배포될 때 한 번**. 이후 배포에서는 다시 만들지 않음 |
 
@@ -233,7 +234,7 @@ Content-Type: application/json
 
 - **모두가 같은 계정을 같이 씁니다.** 다른 사람이 신청을 승인 · 취소해서 상태가 바뀌어 있을 수 있어요.
 - **비밀번호 변경 · 회원 탈퇴는 하지 마세요.** 다른 팀원이 로그인을 못 하게 됩니다. 이런 기능은 직접 가입한 계정으로 테스트하세요.
-- 직접 가입할 때는 `@demo.dasisiheung.com` 이 아닌 이메일을 쓰세요.
+- 직접 가입할 때는 `@demo.dasisiheung.com` 이 아닌 이메일을 쓰세요. 휴대폰 인증번호는 `123456` 입니다.
 - 데이터가 꼬였거나 처음 상태로 되돌리고 싶으면 **백엔드 담당에게 알려주세요.** 시연 계정을 지우고 서버를 다시 시작하면 처음부터 새로 만듭니다 (이때 `D` 가 다시 시작한 날로 바뀝니다).
 - 시연 데이터는 실제 서비스를 열기 전에 지웁니다.
 - API 사용법은 [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md), 관리자 승격은 [ADMIN_GUIDE.md](ADMIN_GUIDE.md) 를 참고하세요.

@@ -13,6 +13,10 @@ public final class ValidationPatterns {
     public static final String MOBILE_PHONE = "^01[016789]-?\\d{3,4}-?\\d{4}$";
     public static final String MOBILE_PHONE_MESSAGE = "휴대폰 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)";
 
+    /** 휴대폰 인증번호. 숫자 6자리. */
+    public static final String OTP_CODE = "^\\d{6}$";
+    public static final String OTP_CODE_MESSAGE = "인증번호는 숫자 6자리입니다.";
+
     private ValidationPatterns() {
     }
 }

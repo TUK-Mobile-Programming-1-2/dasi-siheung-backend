@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 회원가입 · 로그인 · 토큰 재발급 · 로그아웃.
  * <p>
+ * 가입은 휴대폰 인증({@link PhoneVerificationService})을 마친 번호로만 할 수 있다.
+ * <p>
  * 액세스 토큰(JWT)은 서버에 저장하지 않고, 리프레시 토큰은 해시로 저장해 재발급할 때마다 교체한다.
  */
 @Service
@@ -33,6 +35,7 @@ public class AuthService {
 
     private final MemberRepository memberRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final PhoneVerificationService phoneVerificationService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenGenerator refreshTokenGenerator;
@@ -41,6 +44,7 @@ public class AuthService {
 
     @Transactional
     public MemberSummaryResponse signup(SignupRequest request) {
+        phoneVerificationService.validateVerified(request.phoneVerificationToken(), request.phone());
         String email = Member.normalizeEmail(request.email());
         if (memberRepository.existsByEmail(email)) {
             throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);

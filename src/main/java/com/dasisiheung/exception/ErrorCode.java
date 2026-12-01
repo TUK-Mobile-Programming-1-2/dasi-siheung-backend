@@ -35,6 +35,9 @@ public enum ErrorCode {
     SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호가 현재 비밀번호와 같습니다."),
     WITHDRAWAL_BLOCKED_BY_APPLICATION(HttpStatus.CONFLICT,
             "진행 중인 신청 · 예약이 있어 탈퇴할 수 없습니다. 신청을 취소 · 거절하거나 이용이 끝난 뒤 다시 시도해 주세요."),
+    INVALID_OTP_CODE(HttpStatus.BAD_REQUEST, "인증번호가 일치하지 않습니다."),
+    INVALID_PHONE_VERIFICATION(HttpStatus.BAD_REQUEST, "휴대폰 인증이 만료되었거나 올바르지 않습니다. 인증번호를 다시 받아 주세요."),
+    PHONE_VERIFICATION_MISMATCH(HttpStatus.BAD_REQUEST, "인증한 휴대폰 번호와 입력한 번호가 다릅니다."),
 
     // 파일
     FILE_REQUIRED(HttpStatus.BAD_REQUEST, "파일을 선택해 주세요."),

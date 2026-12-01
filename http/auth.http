@@ -8,6 +8,80 @@ GET {{baseUrl}}/api/v1/system/ping
     client.test("200 OK", () => client.assert(response.status === 200, `실제 ${response.status}`));
 %}
 
+### 휴대폰 인증번호 발송
+# 인증: 불필요
+# 기대값: 200 OK — 시연용이라 문자는 보내지 않고 서버 로그에만 남는다 (인증번호는 고정 123456)
+# { "success": true, "data": { "phone": "01012345678", "expiresIn": 180 } }
+POST {{baseUrl}}/api/v1/auth/phone/otp
+Content-Type: application/json
+
+{
+  "phone": "010-1234-5678"
+}
+
+> {%
+    client.test("200 OK + 숫자만 남긴 번호 · 입력 제한 시간", () => {
+        client.assert(response.status === 200, `기대 200, 실제 ${response.status}`);
+        client.assert(response.body.data.phone === "01012345678", `실제 ${response.body.data.phone}`);
+        client.assert(response.body.data.expiresIn === 180, `실제 ${response.body.data.expiresIn}`);
+    });
+%}
+
+### 휴대폰 번호 형식이 아니면 → 400
+# 기대값: 400, error.code = INVALID_INPUT, fieldErrors 에 phone
+POST {{baseUrl}}/api/v1/auth/phone/otp
+Content-Type: application/json
+
+{
+  "phone": "02-123-4567"
+}
+
+> {%
+    client.test("400 INVALID_INPUT (phone)", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_INPUT", `실제 ${response.body.error.code}`);
+        client.assert(response.body.error.fieldErrors[0].field === "phone", `실제 ${response.body.error.fieldErrors[0].field}`);
+    });
+%}
+
+### 인증번호가 틀리면 → 400
+# 기대값: 400, error.code = INVALID_OTP_CODE
+POST {{baseUrl}}/api/v1/auth/phone/otp/verify
+Content-Type: application/json
+
+{
+  "phone": "010-1234-5678",
+  "code": "654321"
+}
+
+> {%
+    client.test("400 INVALID_OTP_CODE", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_OTP_CODE", `실제 ${response.body.error.code}`);
+    });
+%}
+
+### 휴대폰 인증번호 확인
+# 인증: 불필요
+# 기대값: 200 OK — 받은 토큰을 회원가입의 phoneVerificationToken 에 넣는다 (10분 유효)
+# { "success": true, "data": { "phoneVerificationToken": "eyJ...", "expiresIn": 600 } }
+POST {{baseUrl}}/api/v1/auth/phone/otp/verify
+Content-Type: application/json
+
+{
+  "phone": "010-1234-5678",
+  "code": "123456"
+}
+
+> {%
+    client.test("200 OK + 인증 토큰", () => {
+        client.assert(response.status === 200, `기대 200, 실제 ${response.status}`);
+        client.assert(!!response.body.data.phoneVerificationToken, "인증 토큰이 없습니다");
+        client.assert(response.body.data.expiresIn === 600, `실제 ${response.body.data.expiresIn}`);
+    });
+    client.global.set("phoneVerificationToken", response.body.data.phoneVerificationToken);
+%}
+
 ### 회원가입 (이용자)
 # 인증: 불필요
 # 기대값: 201 Created
@@ -20,6 +94,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "김시흥",
   "phone": "010-1234-5678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "USER"
 }
 
@@ -42,6 +117,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "김시흥",
   "phone": "01012345678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "PROVIDER"
 }
 
@@ -62,6 +138,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "관리자",
   "phone": "01012345678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "ADMIN"
 }
 
@@ -82,6 +159,7 @@ Content-Type: application/json
   "password": "short",
   "name": "김시흥",
   "phone": "010-1234-5678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "USER"
 }
 
@@ -91,6 +169,70 @@ Content-Type: application/json
         client.assert(response.body.error.code === "INVALID_INPUT", `실제 ${response.body.error.code}`);
         const fields = response.body.error.fieldErrors.map(e => e.field);
         client.assert(fields.includes("email") && fields.includes("password"), `실제 ${fields}`);
+    });
+%}
+
+### 휴대폰 인증 없이 가입 → 400
+# 기대값: 400, error.code = INVALID_INPUT, fieldErrors 에 phoneVerificationToken
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "no-otp-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-1234-5678",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 INVALID_INPUT (phoneVerificationToken)", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_INPUT", `실제 ${response.body.error.code}`);
+        const fields = response.body.error.fieldErrors.map(e => e.field);
+        client.assert(fields.includes("phoneVerificationToken"), `실제 ${fields}`);
+    });
+%}
+
+### 인증한 번호와 다른 번호로 가입 → 400
+# 기대값: 400, error.code = PHONE_VERIFICATION_MISMATCH (토큰은 010-1234-5678 로 받음)
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "other-phone-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-9999-0000",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 PHONE_VERIFICATION_MISMATCH", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "PHONE_VERIFICATION_MISMATCH", `실제 ${response.body.error.code}`);
+    });
+%}
+
+### 위조된 인증 토큰으로 가입 → 400
+# 기대값: 400, error.code = INVALID_PHONE_VERIFICATION (만료된 토큰도 같은 코드)
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "forged-otp-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-1234-5678",
+  "phoneVerificationToken": "forged.token.value",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 INVALID_PHONE_VERIFICATION", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_PHONE_VERIFICATION", `실제 ${response.body.error.code}`);
     });
 %}
 
