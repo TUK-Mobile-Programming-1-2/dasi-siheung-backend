@@ -2,6 +2,7 @@ package com.dasisiheung.service;
 
 import com.dasisiheung.dto.application.ApplicationRequest;
 import com.dasisiheung.dto.application.PriceOfferRequest;
+import com.dasisiheung.dto.auth.PhoneOtpVerifyRequest;
 import com.dasisiheung.dto.auth.SignupRequest;
 import com.dasisiheung.dto.community.CommentRequest;
 import com.dasisiheung.dto.community.PostRequest;
@@ -16,6 +17,7 @@ import com.dasisiheung.entity.space.BuildingUse;
 import com.dasisiheung.entity.space.CommercialTheme;
 import com.dasisiheung.entity.space.Facility;
 import com.dasisiheung.repository.MemberRepository;
+import com.dasisiheung.security.PhoneVerificationProperties;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -46,6 +48,7 @@ import org.springframework.stereotype.Component;
 public class DemoDataInitializer implements ApplicationRunner {
 
     public static final String PASSWORD = "demo1234!";
+    static final String DEMO_PHONE = "010-0000-0000";
     static final String MARKER_EMAIL = "provider1@demo.dasisiheung.com";
     /** 사용 가능 날짜: 내일부터 이 기간. 프론트 테스트 기간 동안 날짜가 바닥나지 않게 넉넉히 둔다. */
     static final int CALENDAR_DAYS = 180;
@@ -69,6 +72,8 @@ public class DemoDataInitializer implements ApplicationRunner {
 
     private final MemberRepository memberRepository;
     private final AuthService authService;
+    private final PhoneVerificationService phoneVerificationService;
+    private final PhoneVerificationProperties phoneVerificationProperties;
     private final SpaceService spaceService;
     private final ApplicationService applicationService;
     private final ProviderApplicationService providerApplicationService;
@@ -212,7 +217,13 @@ public class DemoDataInitializer implements ApplicationRunner {
 
     private long signup(String localPart, String name, Role role) {
         return authService.signup(new SignupRequest(localPart + "@demo.dasisiheung.com", PASSWORD, name,
-                "010-0000-0000", role)).id();
+                DEMO_PHONE, verifyDemoPhone(), role)).id();
+    }
+
+    /** 앱과 같은 흐름으로 휴대폰 인증을 거친다. (고정 인증번호) */
+    private String verifyDemoPhone() {
+        return phoneVerificationService.verify(new PhoneOtpVerifyRequest(DEMO_PHONE,
+                phoneVerificationProperties.fixedCode())).phoneVerificationToken();
     }
 
     /** 등록하고 관리자 검수를 건너뛰어 바로 공개한다. (시연용) */
