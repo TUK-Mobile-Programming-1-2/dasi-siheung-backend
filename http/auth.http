@@ -8,6 +8,46 @@ GET {{baseUrl}}/api/v1/system/ping
     client.test("200 OK", () => client.assert(response.status === 200, `실제 ${response.status}`));
 %}
 
+### 휴대폰 인증번호 발송
+# 인증: 불필요
+# 기대값: 200 OK — 시연용이라 문자는 보내지 않고 서버 로그에만 남는다 (인증번호는 고정 123456)
+# { "success": true, "data": { "phone": "01012345678", "expiresIn": 180 } }
+POST {{baseUrl}}/api/v1/auth/phone/otp
+Content-Type: application/json
+
+{
+  "phone": "010-1234-5678"
+}
+
+> {%
+    client.test("200 OK + 숫자만 남긴 번호 · 입력 제한 시간", () => {
+        client.assert(response.status === 200, `기대 200, 실제 ${response.status}`);
+        client.assert(response.body.data.phone === "01012345678", `실제 ${response.body.data.phone}`);
+        client.assert(response.body.data.expiresIn === 180, `실제 ${response.body.data.expiresIn}`);
+    });
+%}
+
+### 휴대폰 인증번호 확인
+# 인증: 불필요
+# 기대값: 200 OK — 받은 토큰을 회원가입의 phoneVerificationToken 에 넣는다 (10분 유효)
+# { "success": true, "data": { "phoneVerificationToken": "eyJ...", "expiresIn": 600 } }
+POST {{baseUrl}}/api/v1/auth/phone/otp/verify
+Content-Type: application/json
+
+{
+  "phone": "010-1234-5678",
+  "code": "123456"
+}
+
+> {%
+    client.test("200 OK + 인증 토큰", () => {
+        client.assert(response.status === 200, `기대 200, 실제 ${response.status}`);
+        client.assert(!!response.body.data.phoneVerificationToken, "인증 토큰이 없습니다");
+        client.assert(response.body.data.expiresIn === 600, `실제 ${response.body.data.expiresIn}`);
+    });
+    client.global.set("phoneVerificationToken", response.body.data.phoneVerificationToken);
+%}
+
 ### 회원가입 (이용자)
 # 인증: 불필요
 # 기대값: 201 Created
@@ -20,6 +60,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "김시흥",
   "phone": "010-1234-5678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "USER"
 }
 
@@ -42,6 +83,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "김시흥",
   "phone": "01012345678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "PROVIDER"
 }
 
@@ -62,6 +104,7 @@ Content-Type: application/json
   "password": "password123",
   "name": "관리자",
   "phone": "01012345678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "ADMIN"
 }
 
@@ -82,6 +125,7 @@ Content-Type: application/json
   "password": "short",
   "name": "김시흥",
   "phone": "010-1234-5678",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
   "role": "USER"
 }
 
