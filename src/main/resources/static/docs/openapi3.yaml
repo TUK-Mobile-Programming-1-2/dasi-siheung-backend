@@ -368,7 +368,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 inquiry-create-invalid:
                   value: |-
@@ -1108,9 +1108,9 @@ paths:
                           "GEOBUKSEOM" : 0
                         },
                         "membersByRole" : {
-                          "USER" : 10,
+                          "ADMIN" : 1,
                           "PROVIDER" : 5,
-                          "ADMIN" : 1
+                          "USER" : 10
                         },
                         "pendingApplicationCount" : 5,
                         "applicationsByStatus" : {
@@ -1153,7 +1153,7 @@ paths:
         content:
           application/json;charset=UTF-8:
             schema:
-              $ref: "#/components/schemas/api-v1-admin-faqs-faqId1691331599"
+              $ref: "#/components/schemas/api-v1-admin-faqs1691331599"
             examples:
               admin-faq-create-invalid:
                 value: |-
@@ -1181,7 +1181,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 admin-faq-create-invalid:
                   value: |-
@@ -1191,11 +1191,11 @@ paths:
                         "code" : "INVALID_INPUT",
                         "message" : "요청 값이 올바르지 않습니다.",
                         "fieldErrors" : [ {
-                          "field" : "category",
-                          "reason" : "must not be null"
-                        }, {
                           "field" : "question",
                           "reason" : "must not be blank"
+                        }, {
+                          "field" : "category",
+                          "reason" : "must not be null"
                         } ]
                       }
                     }
@@ -1204,7 +1204,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-admin-faqs-faqId-622886557"
+                $ref: "#/components/schemas/api-v1-admin-faqs-622886557"
               examples:
                 admin-faq-create:
                   value: |-
@@ -1682,14 +1682,24 @@ paths:
       tags:
       - Auth
       summary: 회원가입
-      description: 입력값 검증 실패 예시
+      description: 휴대폰 인증 번호가 다른 예시
       operationId: auth-signup
       requestBody:
         content:
           application/json;charset=UTF-8:
             schema:
-              $ref: "#/components/schemas/api-v1-auth-signup-1218437977"
+              $ref: "#/components/schemas/api-v1-auth-signup-1764773529"
             examples:
+              auth-signup-phone-mismatch:
+                value: |-
+                  {
+                    "email" : "user@example.com",
+                    "password" : "password123",
+                    "name" : "김시흥",
+                    "phone" : "010-9999-0000",
+                    "phoneVerificationToken" : "eyJhbGciOiJIUzI1NiJ9.phone-verification.example",
+                    "role" : "USER"
+                  }
               auth-signup-invalid:
                 value: |-
                   {
@@ -1697,6 +1707,7 @@ paths:
                     "password" : "short",
                     "name" : "",
                     "phone" : "02-123-4567",
+                    "phoneVerificationToken" : "",
                     "role" : null
                   }
               auth-signup:
@@ -1706,6 +1717,7 @@ paths:
                     "password" : "password123",
                     "name" : "김시흥",
                     "phone" : "010-1234-5678",
+                    "phoneVerificationToken" : "eyJhbGciOiJIUzI1NiJ9.phone-verification.example",
                     "role" : "USER"
                   }
               auth-signup-duplicate:
@@ -1715,6 +1727,7 @@ paths:
                     "password" : "password123",
                     "name" : "김시흥",
                     "phone" : "01012345678",
+                    "phoneVerificationToken" : "eyJhbGciOiJIUzI1NiJ9.phone-verification.example",
                     "role" : "USER"
                   }
       responses:
@@ -1723,8 +1736,17 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
+                auth-signup-phone-mismatch:
+                  value: |-
+                    {
+                      "success" : false,
+                      "error" : {
+                        "code" : "PHONE_VERIFICATION_MISMATCH",
+                        "message" : "인증한 휴대폰 번호와 입력한 번호가 다릅니다."
+                      }
+                    }
                 auth-signup-invalid:
                   value: |-
                     {
@@ -1736,17 +1758,20 @@ paths:
                           "field" : "email",
                           "reason" : "must be a well-formed email address"
                         }, {
-                          "field" : "password",
-                          "reason" : "비밀번호는 영문과 숫자를 포함해 8~64자여야 합니다."
-                        }, {
                           "field" : "role",
                           "reason" : "must not be null"
                         }, {
-                          "field" : "name",
+                          "field" : "password",
+                          "reason" : "비밀번호는 영문과 숫자를 포함해 8~64자여야 합니다."
+                        }, {
+                          "field" : "phoneVerificationToken",
                           "reason" : "must not be blank"
                         }, {
                           "field" : "phone",
                           "reason" : "휴대폰 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)"
+                        }, {
+                          "field" : "name",
+                          "reason" : "must not be blank"
                         } ]
                       }
                     }
@@ -2531,7 +2556,7 @@ paths:
         content:
           application/json;charset=UTF-8:
             schema:
-              $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-1107656165"
+              $ref: "#/components/schemas/api-v1-provider-spaces-1107656165"
             examples:
               provider-space-register-building-use-etc-required:
                 value: |-
@@ -2549,8 +2574,8 @@ paths:
                     "buildingUseEtc" : " ",
                     "commercialTheme" : "FOOD_ALLEY",
                     "dailyPrice" : 50000,
-                    "facilities" : [ "ELECTRICITY", "WIFI" ],
-                    "activityTypes" : [ "EXHIBITION", "POPUP_STORE" ],
+                    "facilities" : [ "WIFI", "ELECTRICITY" ],
+                    "activityTypes" : [ "POPUP_STORE", "EXHIBITION" ],
                     "availableDates" : [ "2026-10-21" ],
                     "maxCapacity" : 10,
                     "equipment" : [ {
@@ -2578,8 +2603,8 @@ paths:
                     "buildingUseEtc" : null,
                     "commercialTheme" : "FOOD_ALLEY",
                     "dailyPrice" : 50000,
-                    "facilities" : [ "ELECTRICITY", "WIFI" ],
-                    "activityTypes" : [ "EXHIBITION", "POPUP_STORE" ],
+                    "facilities" : [ "WIFI", "ELECTRICITY" ],
+                    "activityTypes" : [ "POPUP_STORE", "EXHIBITION" ],
                     "availableDates" : [ ],
                     "maxCapacity" : 10,
                     "equipment" : [ {
@@ -2607,9 +2632,9 @@ paths:
                     "buildingUseEtc" : null,
                     "commercialTheme" : "FOOD_ALLEY",
                     "dailyPrice" : 50000,
-                    "facilities" : [ "ELECTRICITY", "WIFI" ],
-                    "activityTypes" : [ "EXHIBITION", "POPUP_STORE" ],
-                    "availableDates" : [ "2026-10-22", "2026-10-21" ],
+                    "facilities" : [ "WIFI", "ELECTRICITY" ],
+                    "activityTypes" : [ "POPUP_STORE", "EXHIBITION" ],
+                    "availableDates" : [ "2026-10-21", "2026-10-22" ],
                     "maxCapacity" : 10,
                     "equipment" : [ {
                       "name" : "접이식 테이블",
@@ -2626,7 +2651,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 provider-space-register-building-use-etc-required:
                   value: |-
@@ -2655,7 +2680,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-register:
                   value: |-
@@ -3154,7 +3179,7 @@ paths:
         content:
           application/json;charset=UTF-8:
             schema:
-              $ref: "#/components/schemas/api-v1-admin-faqs-faqId1691331599"
+              $ref: "#/components/schemas/api-v1-admin-faqs1691331599"
             examples:
               admin-faq-update:
                 value: |-
@@ -3176,7 +3201,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-admin-faqs-faqId-622886557"
+                $ref: "#/components/schemas/api-v1-admin-faqs-622886557"
               examples:
                 admin-faq-update:
                   value: |-
@@ -4147,6 +4172,67 @@ paths:
                     }
       security:
       - bearerAuthJWT: []
+  /api/v1/auth/phone/otp:
+    post:
+      tags:
+      - Auth
+      summary: 휴대폰 인증번호 발송
+      description: "회원가입 전에 호출합니다. 시연용이라 문자는 실제로 보내지 않고, 인증번호는 항상 고정값(기본 123456)입니\
+        다. 다시 보내도 같은 번호입니다."
+      operationId: auth-phone-otp-send
+      requestBody:
+        content:
+          application/json;charset=UTF-8:
+            schema:
+              $ref: "#/components/schemas/api-v1-auth-phone-otp-1509969659"
+            examples:
+              auth-phone-otp-send:
+                value: |-
+                  {
+                    "phone" : "010-1234-5678"
+                  }
+              auth-phone-otp-send-invalid:
+                value: |-
+                  {
+                    "phone" : "02-123-4567"
+                  }
+      responses:
+        "200":
+          description: "200"
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/api-v1-auth-phone-otp-2103216555"
+              examples:
+                auth-phone-otp-send:
+                  value: |-
+                    {
+                      "success" : true,
+                      "data" : {
+                        "phone" : "01012345678",
+                        "expiresIn" : 180
+                      }
+                    }
+        "400":
+          description: "400"
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
+              examples:
+                auth-phone-otp-send-invalid:
+                  value: |-
+                    {
+                      "success" : false,
+                      "error" : {
+                        "code" : "INVALID_INPUT",
+                        "message" : "요청 값이 올바르지 않습니다.",
+                        "fieldErrors" : [ {
+                          "field" : "phone",
+                          "reason" : "휴대폰 번호 형식이 올바르지 않습니다. (예: 010-1234-5678)"
+                        } ]
+                      }
+                    }
   /api/v1/community/comments/{commentId}:
     delete:
       tags:
@@ -5058,7 +5144,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 notification-settings-replace-invalid-hour-over:
                   value: |-
@@ -5323,7 +5409,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 push-token-register-invalid:
                   value: |-
@@ -5795,7 +5881,7 @@ paths:
         content:
           application/json;charset=UTF-8:
             schema:
-              $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-1107656165"
+              $ref: "#/components/schemas/api-v1-provider-spaces-1107656165"
             examples:
               provider-space-update:
                 value: |-
@@ -5813,8 +5899,8 @@ paths:
                     "buildingUseEtc" : null,
                     "commercialTheme" : "FOOD_ALLEY",
                     "dailyPrice" : 50000,
-                    "facilities" : [ "ELECTRICITY", "WIFI" ],
-                    "activityTypes" : [ "EXHIBITION", "POPUP_STORE" ],
+                    "facilities" : [ "WIFI", "ELECTRICITY" ],
+                    "activityTypes" : [ "POPUP_STORE", "EXHIBITION" ],
                     "availableDates" : [ "2026-10-21" ],
                     "maxCapacity" : 10,
                     "equipment" : [ {
@@ -5832,7 +5918,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-update:
                   value: |-
@@ -6920,6 +7006,64 @@ paths:
                     }
       security:
       - bearerAuthJWT: []
+  /api/v1/auth/phone/otp/verify:
+    post:
+      tags:
+      - Auth
+      summary: 휴대폰 인증번호 확인
+      description: 인증번호가 틀린 예시
+      operationId: auth-phone-otp-verify
+      requestBody:
+        content:
+          application/json;charset=UTF-8:
+            schema:
+              $ref: "#/components/schemas/api-v1-auth-phone-otp-verify-1050132283"
+            examples:
+              auth-phone-otp-verify-wrong-code:
+                value: |-
+                  {
+                    "phone" : "010-1234-5678",
+                    "code" : "654321"
+                  }
+              auth-phone-otp-verify:
+                value: |-
+                  {
+                    "phone" : "010-1234-5678",
+                    "code" : "123456"
+                  }
+      responses:
+        "400":
+          description: "400"
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/api-v1-admin-faqs-order779366877"
+              examples:
+                auth-phone-otp-verify-wrong-code:
+                  value: |-
+                    {
+                      "success" : false,
+                      "error" : {
+                        "code" : "INVALID_OTP_CODE",
+                        "message" : "인증번호가 일치하지 않습니다."
+                      }
+                    }
+        "200":
+          description: "200"
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/api-v1-auth-phone-otp-verify392463544"
+              examples:
+                auth-phone-otp-verify:
+                  value: |-
+                    {
+                      "success" : true,
+                      "data" : {
+                        "phoneVerificationToken" : "eyJhbGciOiJIUzI1NiJ9.phone-verification.example",
+                        "expiresIn" : 600
+                      }
+                    }
   /api/v1/community/posts/{postId}/comments:
     get:
       tags:
@@ -7339,7 +7483,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-auth-signup-60140286"
+                $ref: "#/components/schemas/api-v1-provider-spaces-60140286"
               examples:
                 provider-application-reject-without-reason:
                   value: |-
@@ -7450,7 +7594,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-available-dates:
                   value: |-
@@ -7523,7 +7667,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-pause:
                   value: |-
@@ -7763,7 +7907,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-resubmit:
                   value: |-
@@ -7835,7 +7979,7 @@ paths:
           content:
             application/json;charset=UTF-8:
               schema:
-                $ref: "#/components/schemas/api-v1-provider-spaces-spaceId-pause2074554849"
+                $ref: "#/components/schemas/api-v1-provider-spaces2074554849"
               examples:
                 provider-space-resume:
                   value: |-
@@ -9895,6 +10039,34 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
+    api-v1-auth-signup-1764773529:
+      required:
+      - email
+      - name
+      - password
+      - phone
+      - phoneVerificationToken
+      - role
+      type: object
+      properties:
+        phoneVerificationToken:
+          type: string
+          description: "휴대폰 인증 토큰 (인증번호 확인 응답값, 10분 유효)"
+        password:
+          type: string
+          description: 비밀번호 (영문·숫자 포함 8~64자)
+        role:
+          type: string
+          description: "역할: USER(이용자) | PROVIDER(공간 제공자)"
+        phone:
+          type: string
+          description: 휴대폰 번호 (하이픈 선택). 인증한 번호와 같아야 함
+        name:
+          type: string
+          description: 이름 (최대 30자)
+        email:
+          type: string
+          description: "이메일 (로그인 아이디, 최대 254자)"
     api-v1-admin-faqs-order779366877:
       required:
       - success
@@ -10110,6 +10282,18 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
+    api-v1-auth-phone-otp-verify-1050132283:
+      required:
+      - code
+      - phone
+      type: object
+      properties:
+        code:
+          type: string
+          description: 인증번호 (숫자 6자리)
+        phone:
+          type: string
+          description: 휴대폰 번호 (하이픈 선택)
     api-v1-notifications-read-all1933898612:
       required:
       - success
@@ -10827,7 +11011,7 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
-    api-v1-admin-faqs-faqId-622886557:
+    api-v1-admin-faqs-622886557:
       required:
       - success
       type: object
@@ -10872,7 +11056,7 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
-    api-v1-admin-faqs-faqId1691331599:
+    api-v1-admin-faqs1691331599:
       required:
       - answer
       - category
@@ -11019,7 +11203,7 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
-    api-v1-provider-spaces-spaceId-pause2074554849:
+    api-v1-provider-spaces2074554849:
       required:
       - success
       type: object
@@ -11185,30 +11369,6 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
-    api-v1-auth-signup-1218437977:
-      required:
-      - email
-      - name
-      - password
-      - phone
-      - role
-      type: object
-      properties:
-        password:
-          type: string
-          description: 비밀번호 (영문·숫자 포함 8~64자)
-        role:
-          type: string
-          description: "역할: USER(이용자) | PROVIDER(공간 제공자)"
-        phone:
-          type: string
-          description: 휴대폰 번호 (하이픈 선택)
-        name:
-          type: string
-          description: 이름 (최대 30자)
-        email:
-          type: string
-          description: "이메일 (로그인 아이디, 최대 254자)"
     api-v1-members-me-notification-settings957192010:
       required:
       - activity
@@ -11900,6 +12060,26 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
+    api-v1-auth-phone-otp-verify392463544:
+      required:
+      - success
+      type: object
+      properties:
+        data:
+          required:
+          - expiresIn
+          - phoneVerificationToken
+          type: object
+          properties:
+            expiresIn:
+              type: number
+              description: 인증 토큰 유효 시간(초). 이 안에 가입해야 한다
+            phoneVerificationToken:
+              type: string
+              description: 휴대폰 인증 토큰. 회원가입의 phoneVerificationToken 에 넣는다
+        success:
+          type: boolean
+          description: 요청 성공 여부 (true)
     api-v1-provider-spaces-spaceId-photos-order-13086491:
       required:
       - success
@@ -12270,7 +12450,7 @@ components:
         content:
           type: string
           description: 문의 내용 (최대 1000자)
-    api-v1-provider-spaces-spaceId-1107656165:
+    api-v1-provider-spaces-1107656165:
       required:
       - activityTypes
       - address
@@ -12453,21 +12633,7 @@ components:
         content:
           type: string
           description: 후기 (최대 1000자)
-    api-v1-admin-faqs-order-1594599012:
-      required:
-      - faqIds
-      type: object
-      properties:
-        faqIds:
-          type: array
-          description: 모든 자주 묻는 질문 ID (보여줄 순서대로)
-          items:
-            oneOf:
-            - type: object
-            - type: boolean
-            - type: string
-            - type: number
-    api-v1-auth-signup-60140286:
+    api-v1-provider-spaces-60140286:
       required:
       - success
       type: object
@@ -12481,6 +12647,9 @@ components:
           - message
           type: object
           properties:
+            code:
+              type: string
+              description: 오류 코드
             fieldErrors:
               type: array
               items:
@@ -12495,12 +12664,23 @@ components:
                   field:
                     type: string
                     description: 검증에 실패한 필드
-            code:
-              type: string
-              description: 오류 코드
             message:
               type: string
               description: 오류 메시지
+    api-v1-admin-faqs-order-1594599012:
+      required:
+      - faqIds
+      type: object
+      properties:
+        faqIds:
+          type: array
+          description: 모든 자주 묻는 질문 ID (보여줄 순서대로)
+          items:
+            oneOf:
+            - type: object
+            - type: boolean
+            - type: string
+            - type: number
     api-v1-provider-applications-applicationId-reject-1550145289:
       required:
       - reason
@@ -12665,34 +12845,6 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
-    api-v1-auth-signup1500708097:
-      required:
-      - success
-      type: object
-      properties:
-        data:
-          required:
-          - email
-          - id
-          - name
-          - role
-          type: object
-          properties:
-            role:
-              type: string
-              description: "역할: USER | PROVIDER | ADMIN"
-            name:
-              type: string
-              description: 이름
-            id:
-              type: number
-              description: 회원 ID
-            email:
-              type: string
-              description: 이메일
-        success:
-          type: boolean
-          description: 요청 성공 여부 (true)
     api-v1-reviews-reviewId796819085:
       required:
       - success
@@ -12761,6 +12913,34 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
+    api-v1-auth-signup1500708097:
+      required:
+      - success
+      type: object
+      properties:
+        data:
+          required:
+          - email
+          - id
+          - name
+          - role
+          type: object
+          properties:
+            role:
+              type: string
+              description: "역할: USER | PROVIDER | ADMIN"
+            name:
+              type: string
+              description: 이름
+            id:
+              type: number
+              description: 회원 ID
+            email:
+              type: string
+              description: 이메일
+        success:
+          type: boolean
+          description: 요청 성공 여부 (true)
     api-v1-reports-1981119463:
       required:
       - success
@@ -12817,6 +12997,26 @@ components:
         success:
           type: boolean
           description: 요청 성공 여부 (true)
+    api-v1-auth-phone-otp-2103216555:
+      required:
+      - success
+      type: object
+      properties:
+        data:
+          required:
+          - expiresIn
+          - phone
+          type: object
+          properties:
+            expiresIn:
+              type: number
+              description: 인증번호 입력 제한 시간(초). 앱 타이머용
+            phone:
+              type: string
+              description: 인증번호를 보낸 번호 (숫자만)
+        success:
+          type: boolean
+          description: 요청 성공 여부 (true)
     api-v1-admin-spaces-spaceId-theme1063396244:
       type: object
       properties:
@@ -12824,6 +13024,14 @@ components:
           type: string
           description: "상권 테마 (선택지 commercialThemes, null 이면 비움)"
           nullable: true
+    api-v1-auth-phone-otp-1509969659:
+      required:
+      - phone
+      type: object
+      properties:
+        phone:
+          type: string
+          description: 휴대폰 번호 (하이픈 선택)
     api-v1-faqs-2000522056:
       required:
       - data
