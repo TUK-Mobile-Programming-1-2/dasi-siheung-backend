@@ -172,6 +172,70 @@ Content-Type: application/json
     });
 %}
 
+### 휴대폰 인증 없이 가입 → 400
+# 기대값: 400, error.code = INVALID_INPUT, fieldErrors 에 phoneVerificationToken
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "no-otp-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-1234-5678",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 INVALID_INPUT (phoneVerificationToken)", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_INPUT", `실제 ${response.body.error.code}`);
+        const fields = response.body.error.fieldErrors.map(e => e.field);
+        client.assert(fields.includes("phoneVerificationToken"), `실제 ${fields}`);
+    });
+%}
+
+### 인증한 번호와 다른 번호로 가입 → 400
+# 기대값: 400, error.code = PHONE_VERIFICATION_MISMATCH (토큰은 010-1234-5678 로 받음)
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "other-phone-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-9999-0000",
+  "phoneVerificationToken": "{{phoneVerificationToken}}",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 PHONE_VERIFICATION_MISMATCH", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "PHONE_VERIFICATION_MISMATCH", `실제 ${response.body.error.code}`);
+    });
+%}
+
+### 위조된 인증 토큰으로 가입 → 400
+# 기대값: 400, error.code = INVALID_PHONE_VERIFICATION (만료된 토큰도 같은 코드)
+POST {{baseUrl}}/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "email": "forged-otp-{{$uuid}}@test.dasisiheung.com",
+  "password": "password123",
+  "name": "김시흥",
+  "phone": "010-1234-5678",
+  "phoneVerificationToken": "forged.token.value",
+  "role": "USER"
+}
+
+> {%
+    client.test("400 INVALID_PHONE_VERIFICATION", () => {
+        client.assert(response.status === 400, `기대 400, 실제 ${response.status}`);
+        client.assert(response.body.error.code === "INVALID_PHONE_VERIFICATION", `실제 ${response.body.error.code}`);
+    });
+%}
+
 ### 로그인 (이메일 대소문자는 구분하지 않음)
 # 기대값: 200 OK
 # { "data": { "tokenType": "Bearer", "accessToken": "...", "accessTokenExpiresIn": 1800,
