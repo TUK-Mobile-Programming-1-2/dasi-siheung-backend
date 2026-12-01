@@ -110,6 +110,24 @@ class AuthControllerTest extends ApiDocsTestSupport {
     }
 
     @Test
+    @DisplayName("회원가입: 인증한 번호와 phone 이 다르면 400 PHONE_VERIFICATION_MISMATCH")
+    void signupWithUnverifiedPhone() throws Exception {
+        given(authService.signup(any(SignupRequest.class)))
+                .willThrow(new BusinessException(ErrorCode.PHONE_VERIFICATION_MISMATCH));
+        SignupRequest request = new SignupRequest("user@example.com", "password123", "김시흥", "010-9999-0000",
+                PHONE_VERIFICATION_TOKEN, Role.USER);
+
+        mockMvc.perform(post("/api/v1/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("PHONE_VERIFICATION_MISMATCH"))
+                .andDo(document("auth-signup-phone-mismatch",
+                        resource(TAG, "회원가입", "휴대폰 인증 번호가 다른 예시"),
+                        responseFields(error())));
+    }
+
+    @Test
     @DisplayName("로그인: 액세스·리프레시 토큰과 회원 정보를 반환한다")
     void login() throws Exception {
         given(authService.login(any(LoginRequest.class))).willReturn(tokenResponse());
