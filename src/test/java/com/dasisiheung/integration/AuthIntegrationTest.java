@@ -18,13 +18,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 실제 DB 로 가입 → 로그인 → 재발급(교체) → 로그아웃 흐름을 검증한다. 테스트 데이터는 롤백된다.
+ * 실제 DB 로 휴대폰 인증 → 가입 → 로그인 → 재발급(교체) → 로그아웃 흐름을 검증한다. 테스트 데이터는 롤백된다.
  */
 @IntegrationTest
 @Transactional
 class AuthIntegrationTest {
 
     private static final String PASSWORD = "password123";
+    private static final String PHONE = "010-1234-5678";
+    private static final String OTP_CODE = "123456";
 
     @Autowired
     private MockMvc mockMvc;
@@ -66,7 +68,7 @@ class AuthIntegrationTest {
         signup(email, "USER");
 
         mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                        .content(signupBody(email.toUpperCase(), "USER")))
+                        .content(signupBody(email.toUpperCase(), "USER", verifyPhone(PHONE))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error.code").value("DUPLICATE_EMAIL"));
     }
@@ -75,7 +77,7 @@ class AuthIntegrationTest {
     @DisplayName("관리자 역할로 가입하면 400 ROLE_NOT_ALLOWED")
     void adminSignupRejected() throws Exception {
         mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                        .content(signupBody(uniqueEmail(), "ADMIN")))
+                        .content(signupBody(uniqueEmail(), "ADMIN", verifyPhone(PHONE))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("ROLE_NOT_ALLOWED"));
     }
@@ -99,7 +101,7 @@ class AuthIntegrationTest {
 
     private void signup(String email, String role) throws Exception {
         mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
-                        .content(signupBody(email, role)))
+                        .content(signupBody(email, role, verifyPhone(PHONE))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.email").value(email))
                 .andExpect(jsonPath("$.data.role").value(role));
@@ -112,10 +114,22 @@ class AuthIntegrationTest {
         return objectMapper.readTree(response);
     }
 
-    private static String signupBody(String email, String role) {
+    private String verifyPhone(String phone) throws Exception {
+        return postJson("/api/v1/auth/phone/otp/verify", verifyBody(phone, OTP_CODE))
+                .at("/data/phoneVerificationToken").asText();
+    }
+
+    private static String verifyBody(String phone, String code) {
         return """
-                {"email": "%s", "password": "%s", "name": "통합테스트", "phone": "010-1234-5678", "role": "%s"}
-                """.formatted(email, PASSWORD, role);
+                {"phone": "%s", "code": "%s"}
+                """.formatted(phone, code);
+    }
+
+    private static String signupBody(String email, String role, String phoneVerificationToken) {
+        return """
+                {"email": "%s", "password": "%s", "name": "통합테스트", "phone": "%s",
+                 "phoneVerificationToken": "%s", "role": "%s"}
+                """.formatted(email, PASSWORD, PHONE, phoneVerificationToken, role);
     }
 
     private static String refreshBody(String refreshToken) {
