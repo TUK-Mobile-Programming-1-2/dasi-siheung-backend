@@ -26,6 +26,10 @@ public record SignupRequest(
         @NotBlank @Pattern(regexp = ValidationPatterns.MOBILE_PHONE, message = ValidationPatterns.MOBILE_PHONE_MESSAGE)
         String phone,
 
+        @Schema(description = "휴대폰 인증 토큰 (POST /api/v1/auth/phone/otp/verify 응답값). phone 과 같은 번호로 인증해야 함")
+        @NotBlank
+        String phoneVerificationToken,
+
         @Schema(description = "역할 (USER: 이용자, PROVIDER: 공간 제공자). ADMIN 은 가입할 수 없음", example = "USER")
         @NotNull
         Role role
