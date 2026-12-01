@@ -118,6 +118,28 @@ class AuthServiceTest {
             assertThatThrownBy(() -> authService.signup(signupRequest("admin@example.com", Role.ADMIN)))
                     .extracting("errorCode").isEqualTo(ErrorCode.ROLE_NOT_ALLOWED);
         }
+
+        @Test
+        @DisplayName("다른 번호로 받은 인증 토큰이면 PHONE_VERIFICATION_MISMATCH 이고 DB 를 조회하지 않는다")
+        void phoneMismatch() {
+            SignupRequest request = new SignupRequest("user@example.com", RAW_PASSWORD, "김시흥", "010-9999-0000",
+                    phoneVerificationTokenProvider.issue("01012345678"), Role.USER);
+
+            assertThatThrownBy(() -> authService.signup(request))
+                    .extracting("errorCode").isEqualTo(ErrorCode.PHONE_VERIFICATION_MISMATCH);
+            then(memberRepository).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("인증 토큰이 위조됐으면 INVALID_PHONE_VERIFICATION")
+        void forgedVerification() {
+            SignupRequest request = new SignupRequest("user@example.com", RAW_PASSWORD, "김시흥", "010-1234-5678",
+                    "forged.token.value", Role.USER);
+
+            assertThatThrownBy(() -> authService.signup(request))
+                    .extracting("errorCode").isEqualTo(ErrorCode.INVALID_PHONE_VERIFICATION);
+            then(memberRepository).shouldHaveNoInteractions();
+        }
     }
 
     @Nested
