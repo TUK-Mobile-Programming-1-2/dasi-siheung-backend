@@ -40,6 +40,7 @@ class AuthControllerTest extends ApiDocsTestSupport {
 
     private static final String TAG = "Auth";
     private static final String REFRESH_TOKEN = "dGhpcy1pcy1hLXJlZnJlc2gtdG9rZW4tZXhhbXBsZQ";
+    private static final String PHONE_VERIFICATION_TOKEN = "eyJhbGciOiJIUzI1NiJ9.phone-verification.example";
     private static final MemberSummaryResponse MEMBER =
             new MemberSummaryResponse(USER_ID, "user@example.com", "김시흥", Role.USER);
 
@@ -50,7 +51,8 @@ class AuthControllerTest extends ApiDocsTestSupport {
     @DisplayName("회원가입: 201 과 가입한 회원 정보를 반환한다")
     void signup() throws Exception {
         given(authService.signup(any(SignupRequest.class))).willReturn(MEMBER);
-        SignupRequest request = new SignupRequest("user@example.com", "password123", "김시흥", "010-1234-5678", Role.USER);
+        SignupRequest request = new SignupRequest("user@example.com", "password123", "김시흥", "010-1234-5678",
+                PHONE_VERIFICATION_TOKEN, Role.USER);
 
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -59,12 +61,17 @@ class AuthControllerTest extends ApiDocsTestSupport {
                 .andExpect(jsonPath("$.data.role").value("USER"))
                 .andDo(document("auth-signup",
                         resource(TAG, "회원가입", "이용자(USER) 또는 공간 제공자(PROVIDER)로 가입합니다. "
-                                + "ADMIN 은 400 ROLE_NOT_ALLOWED, 이미 가입된 이메일은 409 DUPLICATE_EMAIL 입니다."),
+                                + "먼저 휴대폰 인증(/api/v1/auth/phone/otp → /verify)으로 받은 토큰이 필요합니다. "
+                                + "토큰이 만료 · 위조됐으면 400 INVALID_PHONE_VERIFICATION, 인증한 번호와 phone 이 다르면 "
+                                + "400 PHONE_VERIFICATION_MISMATCH, ADMIN 은 400 ROLE_NOT_ALLOWED, "
+                                + "이미 가입된 이메일은 409 DUPLICATE_EMAIL 입니다."),
                         requestFields(
                                 fieldWithPath("email").type(JsonFieldType.STRING).description("이메일 (로그인 아이디, 최대 254자)"),
                                 fieldWithPath("password").type(JsonFieldType.STRING).description("비밀번호 (영문·숫자 포함 8~64자)"),
                                 fieldWithPath("name").type(JsonFieldType.STRING).description("이름 (최대 30자)"),
-                                fieldWithPath("phone").type(JsonFieldType.STRING).description("휴대폰 번호 (하이픈 선택)"),
+                                fieldWithPath("phone").type(JsonFieldType.STRING).description("휴대폰 번호 (하이픈 선택). 인증한 번호와 같아야 함"),
+                                fieldWithPath("phoneVerificationToken").type(JsonFieldType.STRING)
+                                        .description("휴대폰 인증 토큰 (인증번호 확인 응답값, 10분 유효)"),
                                 fieldWithPath("role").type(JsonFieldType.STRING).description("역할: USER(이용자) | PROVIDER(공간 제공자)")),
                         responseFields(success(memberFields("data.")))));
     }
@@ -72,14 +79,14 @@ class AuthControllerTest extends ApiDocsTestSupport {
     @Test
     @DisplayName("회원가입: 입력값이 형식에 맞지 않으면 400 과 필드별 사유를 반환한다")
     void signupWithInvalidInput() throws Exception {
-        SignupRequest request = new SignupRequest("not-email", "short", "", "02-123-4567", null);
+        SignupRequest request = new SignupRequest("not-email", "short", "", "02-123-4567", "", null);
 
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"))
-                .andExpect(jsonPath("$.error.fieldErrors.length()").value(5))
+                .andExpect(jsonPath("$.error.fieldErrors.length()").value(6))
                 .andDo(document("auth-signup-invalid",
                         resource(TAG, "회원가입", "입력값 검증 실패 예시"),
                         responseFields(validationError())));
@@ -89,7 +96,8 @@ class AuthControllerTest extends ApiDocsTestSupport {
     @DisplayName("회원가입: 이미 가입된 이메일이면 409 DUPLICATE_EMAIL")
     void signupWithDuplicateEmail() throws Exception {
         given(authService.signup(any(SignupRequest.class))).willThrow(new BusinessException(ErrorCode.DUPLICATE_EMAIL));
-        SignupRequest request = new SignupRequest("user@example.com", "password123", "김시흥", "01012345678", Role.USER);
+        SignupRequest request = new SignupRequest("user@example.com", "password123", "김시흥", "01012345678",
+                PHONE_VERIFICATION_TOKEN, Role.USER);
 
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
