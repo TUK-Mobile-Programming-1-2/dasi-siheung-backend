@@ -83,6 +83,55 @@ class AuthIntegrationTest {
     }
 
     @Test
+    @DisplayName("인증번호 발송 → 확인(하이픈 없이) → 가입: 번호 표기가 달라도 같은 번호면 가입된다")
+    void phoneVerificationFlow() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/phone/otp").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phone": "%s"}
+                                """.formatted(PHONE)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.phone").value("01012345678"))
+                .andExpect(jsonPath("$.data.expiresIn").value(180));
+
+        String token = verifyPhone("01012345678");
+
+        mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                        .content(signupBody(uniqueEmail(), "USER", token)))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("인증번호가 틀리면 400 INVALID_OTP_CODE")
+    void wrongOtpCode() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/phone/otp/verify").contentType(MediaType.APPLICATION_JSON)
+                        .content(verifyBody(PHONE, "654321")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_OTP_CODE"));
+    }
+
+    @Test
+    @DisplayName("인증 토큰 없이 가입하면 400 INVALID_INPUT, 다른 번호로 인증했으면 400 PHONE_VERIFICATION_MISMATCH")
+    void signupRequiresVerifiedPhone() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "password": "%s", "name": "통합테스트", "phone": "%s", "role": "USER"}
+                                """.formatted(uniqueEmail(), PASSWORD, PHONE)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value("phoneVerificationToken"));
+
+        mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                        .content(signupBody(uniqueEmail(), "USER", verifyPhone("010-9999-0000"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("PHONE_VERIFICATION_MISMATCH"));
+
+        mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+                        .content(signupBody(uniqueEmail(), "USER", "forged.token.value")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_PHONE_VERIFICATION"));
+    }
+
+    @Test
     @DisplayName("위조된 토큰으로 보호된 API 를 호출하면 401 INVALID_TOKEN")
     void forgedTokenRejected() throws Exception {
         mockMvc.perform(get("/api/v1/members/me")
