@@ -160,6 +160,9 @@ flowchart LR
 | `error.code` | HTTP 상태 | 언제 | 화면 처리 예시 |
 | --- | --- | --- | --- |
 | `DUPLICATE_EMAIL` | 409 | 이미 가입된 이메일로 가입 | 이메일 입력칸에 "이미 가입된 이메일" |
+| `INVALID_OTP_CODE` | 400 | 휴대폰 인증번호가 틀림 | 인증번호 입력칸에 "인증번호가 일치하지 않습니다" |
+| `INVALID_PHONE_VERIFICATION` | 400 | 가입 시 휴대폰 인증 토큰이 만료(10분) · 위조됨 | 인증 단계로 돌아가 인증번호 다시 받기 |
+| `PHONE_VERIFICATION_MISMATCH` | 400 | 인증한 번호와 가입 요청의 `phone` 이 다름 (인증 후 번호를 고침) | 번호 입력칸에 사유 표시 + 다시 인증 |
 | `ROLE_NOT_ALLOWED` | 400 | 가입 역할로 ADMIN 을 보냄 | 개발 중 실수 (가입은 USER / PROVIDER 만) |
 | `INVALID_CREDENTIALS` | 401 | 이메일·비밀번호 불일치, 탈퇴 계정 | "이메일 또는 비밀번호를 확인하세요" |
 | `INVALID_TOKEN` | 401 | 위조·손상된 액세스 토큰 | 저장된 토큰 삭제 후 로그인 화면 |
