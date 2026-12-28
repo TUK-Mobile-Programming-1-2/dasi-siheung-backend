@@ -38,3 +38,7 @@ http/http-client.private.env.json
 # OS · 로그
 .DS_Store
 *.log
+
+# 에이전트 · 워크트리
+graphify-out/
+.worktrees/
