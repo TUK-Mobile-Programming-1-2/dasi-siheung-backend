@@ -14,7 +14,7 @@
 - `entity/`: 도메인 모델·상태 전이(`member`, `auth`, `space`, `application`, `review`, `community`, `message`, `report`, `privacy`, `faq`, `inquiry`, `notification`). `controller`·`service`·`dto` 의존 금지.
 - `dto/`: 요청/응답 DTO(`common/ApiResult`, `PageQuery`, `PageResponse` + 도메인별 하위 패키지).
 - 인프라·지원: `security/`(JWT 필터·`@LoginMember`), `storage/`(`FileStorage`: 로컬/Supabase), `push/`(FCM/로깅), `sms/`(로깅 SMS), `scheduler/`(04:00 리프레시 토큰, 04:10 푸시 토큰, 04:30 개인정보 파기·통계), `config/`, `exception/`(`ErrorCode`, `BusinessException`), `util/`(`GeoPoints`, `FileType`, `LikePatterns`).
-- 리소스·문서: `src/main/resources/application*.yml`(`local`/`prod`/`demo`), `db/migration/`(`V1`~`V29`), `static/docs/openapi3.yaml`, `http/`(21개 `.http` + `demo/`), `scripts/demo-rehearsal.sh`, `docs/`.
+- 리소스·문서: `src/main/resources/application*.yml`(`local`/`prod`/`demo`), `db/migration/`(`V1`~`V29`), `static/docs/openapi3.yaml`, `http/`(21개 `.http` + `demo/`·`manual/`·`fixtures/`), `scripts/demo-rehearsal.sh`, `docs/`.
 - **의존 방향**: `controller → service → repository` 한 방향만 허용(역방향·건너뛰기 금지), `entity` 독립, 최상위 패키지 간 순환 의존 금지.
 
 ## 설치 · 실행 · 테스트 · 린트 명령
@@ -26,13 +26,13 @@
   - `./gradlew test --tests '*LayeredArchitectureTest' --no-daemon`: ArchUnit 계층·순환 규칙 검증.
   - `./gradlew build --no-daemon`: 컴파일·테스트·`build/libs/app.jar` 패키징.
   - `./gradlew openapi3 --no-daemon`: `build/api-spec/openapi3.yaml` 생성 검증.
-  - `graphify extract . --code-only` / `graphify cluster-only . --no-label`: 유료 API 없이 로컬 AST 지식그래프 생성.
+  - `graphify extract . --code-only` / `graphify cluster-only . --no-label` / `graphify update .`: 유료 API 없이 로컬 AST 지식그래프 생성·갱신.
 - **실행하지 못한 명령 (사전 조건 필요)**:
   - `./gradlew bootRun`: PostgreSQL + PostGIS DB 필요(기본 프로필 `local`, 포트 `8080`).
   - `TEST_DB_URL=... TEST_DB_USERNAME=... TEST_DB_PASSWORD=... ./gradlew test`: 실제 PostgreSQL + PostGIS 테스트 DB 필요(`@IntegrationTest` 100건 실행).
   - `./gradlew generateApiDocs`: REST Docs 실행 후 `src/main/resources/static/docs/openapi3.yaml`을 덮어씀(API 변경 시 실행).
   - `ijhttp --env-file http-client.env.json --private-env-file http-client.private.env.json --env local ./*.http` (`http/`에서 실행): 로컬 서버·관리자 계정·`ijhttp`(Java 25) 필요.
-  - `scripts/demo-rehearsal.sh`: `local,demo` 서버 및 `ijhttp` 필요.
+  - `bash scripts/demo-rehearsal.sh`: `local,demo` 서버 및 `ijhttp` 필요.
 - **린트**: Checkstyle·Spotless·SpotBugs 등 별도 린트 태스크는 없음(`.editorconfig`로 인코딩·들여쓰기만 정의).
 
 ## 지켜야 할 도메인 규칙
@@ -55,7 +55,7 @@
 
 ## 알려진 문제
 
-- `SpaceRepository`·`InquiryRepository`의 `jakarta.persistence.lock.timeout=3000` 힌트가 Hibernate `PostgreSQLDialect`에서 무시되며, 일부 사진 업로드 서비스가 `@Transactional`·행 잠금 안에서 외부 스토리지 HTTP 호출을 수행함(운영 Hikari `maximum-pool-size: 5`에서 풀 고갈·대기 위험).
+- `SpaceRepository`·`InquiryRepository`의 `jakarta.persistence.lock.timeout=3000` 힌트가 Hibernate `PostgreSQLDialect`에서 무시되며, 일부 사진 업로드 서비스가 `@Transactional` 안에서 외부 스토리지 HTTP 호출을 수행함(잠금 대기·DB 커넥션 점유 장기화).
 - 제공자 탈퇴(`MemberService.withdraw`) 시 소유한 `PUBLISHED` 공간이 자동 비공개 전환되지 않아 탈퇴 제공자 공간이 노출될 수 있음.
 - `ReportPhoto`·`ActivityPhoto`·`InquiryPhoto`의 `originalName` 255자 미절단, `PostPhotoService`·`ActivityPhotoService`·`SpaceFileService` 업로드 장수 제한의 동시성 제어 누락.
 - `ConversationService.open`의 기존 대화 재열기 시 `unreadCount` 0 반환, `Conversation.onMessageSent`·`ReportTargetResolver.summarize`의 UTF-16 `substring` 절단, `Space.update` 검수 항목 비교 시 `SpaceDetails` 공백 정규화 누락.
