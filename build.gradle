@@ -32,6 +32,12 @@ ext {
     restdocsApiSpecVersion = '0.19.4'
     archunitVersion = '1.5.1'
     jjwtVersion = '0.12.6'
+
+    // Spring Boot 3.5.16 BOM 보안 취약점 패치 오버라이드
+    set('tomcat.version', '10.1.63')
+    set('jackson-bom.version', '2.21.7')
+    set('postgresql.version', '42.7.15')
+    set('commons-lang3.version', '3.21.0')
 }
 
 dependencies {
