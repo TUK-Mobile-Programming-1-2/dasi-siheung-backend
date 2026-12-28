@@ -6,8 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.dasisiheung.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,10 +43,10 @@ class AuthIntegrationTest {
         JsonNode login = postJson("/api/v1/auth/login", """
                 {"email": "%s", "password": "%s"}
                 """.formatted(email.toUpperCase(), PASSWORD));
-        String firstRefreshToken = login.at("/data/refreshToken").asText();
+        String firstRefreshToken = login.at("/data/refreshToken").asString();
 
         JsonNode refreshed = postJson("/api/v1/auth/refresh", refreshBody(firstRefreshToken));
-        String secondRefreshToken = refreshed.at("/data/refreshToken").asText();
+        String secondRefreshToken = refreshed.at("/data/refreshToken").asString();
 
         mockMvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
                         .content(refreshBody(firstRefreshToken)))
@@ -165,7 +165,7 @@ class AuthIntegrationTest {
 
     private String verifyPhone(String phone) throws Exception {
         return postJson("/api/v1/auth/phone/otp/verify", verifyBody(phone, OTP_CODE))
-                .at("/data/phoneVerificationToken").asText();
+                .at("/data/phoneVerificationToken").asString();
     }
 
     private static String verifyBody(String phone, String code) {

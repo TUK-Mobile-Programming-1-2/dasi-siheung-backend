@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dasisiheung.config.PushConfig;
 import com.dasisiheung.support.FixedClockConfig;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
@@ -12,7 +13,7 @@ import org.springframework.web.client.RestClient;
 class PushConfigTest {
 
     private final PushConfig config = new PushConfig();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     @Test
     @DisplayName("키가 있으면 FCM 으로 보낸다")

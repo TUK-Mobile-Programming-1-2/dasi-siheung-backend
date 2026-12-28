@@ -17,7 +17,7 @@ import com.dasisiheung.storage.FileStorage;
 import com.dasisiheung.storage.LocalFileStorage;
 import com.dasisiheung.support.TestAccounts;
 import com.dasisiheung.support.TestFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

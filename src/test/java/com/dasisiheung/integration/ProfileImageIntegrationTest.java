@@ -16,7 +16,7 @@ import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.SpaceScenario;
 import com.dasisiheung.support.TestAccounts;
 import com.dasisiheung.support.TestFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Set;
@@ -143,7 +143,7 @@ class ProfileImageIntegrationTest {
 
     private String profileImageUrl(ResultActions result) throws Exception {
         String body = result.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        return objectMapper.readTree(body).at("/data/profileImageUrl").asText();
+        return objectMapper.readTree(body).at("/data/profileImageUrl").asString();
     }
 
     private long writePost(TestAccounts.Account author) throws Exception {

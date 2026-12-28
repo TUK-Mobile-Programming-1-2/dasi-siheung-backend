@@ -1,8 +1,6 @@
 package com.dasisiheung.support;
 
 import com.dasisiheung.support.MultipartDocumentation.PartType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +16,9 @@ import org.springframework.restdocs.request.RequestDocumentation;
 import org.springframework.restdocs.request.RequestPartDescriptor;
 import org.springframework.restdocs.snippet.Snippet;
 import org.springframework.restdocs.snippet.SnippetException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 표준 request-parts 스니펫을 만들고, 같은 파트 정보를 명세용 request-parts.json 으로도 남긴다.
@@ -27,7 +28,9 @@ final class OpenApiRequestPartsSnippet implements Snippet {
 
     static final String FILE_NAME = "request-parts.json";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .build();
 
     private final List<RequestPartDescriptor> descriptors;
     private final Snippet standardSnippet;

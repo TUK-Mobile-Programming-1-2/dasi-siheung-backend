@@ -3,7 +3,7 @@ package com.dasisiheung.security;
 import com.dasisiheung.dto.common.ApiResult;
 import com.dasisiheung.dto.common.ErrorResponse;
 import com.dasisiheung.exception.ErrorCode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

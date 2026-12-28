@@ -2,14 +2,14 @@ package com.dasisiheung.push;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Firebase 콘솔 → 프로젝트 설정 → 서비스 계정 → 새 비공개 키 로 받은 JSON 중 필요한 값.
@@ -41,7 +41,7 @@ public record FirebaseServiceAccount(
         FirebaseServiceAccount account;
         try {
             account = objectMapper.readValue(json, FirebaseServiceAccount.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Firebase 서비스 계정 키(JSON)를 읽을 수 없습니다.", e);
         }
         if (isBlank(account.projectId()) || isBlank(account.clientEmail()) || isBlank(account.privateKeyPem())) {
