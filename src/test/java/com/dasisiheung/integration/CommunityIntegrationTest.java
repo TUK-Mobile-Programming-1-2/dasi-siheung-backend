@@ -12,7 +12,7 @@ import com.dasisiheung.entity.member.Role;
 import com.dasisiheung.repository.CommentRepository;
 import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.TestAccounts;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;

@@ -18,7 +18,7 @@ import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.SpaceFixtures;
 import com.dasisiheung.support.TestAccounts;
 import com.dasisiheung.util.GeoPoints;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;

@@ -13,8 +13,8 @@ import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.SpaceFixtures;
 import com.dasisiheung.support.TestAccounts;
 import com.dasisiheung.support.TestFiles;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Set;
@@ -58,7 +58,7 @@ class SpaceFileIntegrationTest {
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].sortOrder").value(0))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        String photoUrl = objectMapper.readTree(photoBody).at("/data/0/url").asText();
+        String photoUrl = objectMapper.readTree(photoBody).at("/data/0/url").asString();
         assertThat(photoUrl).contains("/local-storage/public/spaces/" + spaceId + "/photos/");
         assertThat(storedFile("public", photoUrl)).exists();
 

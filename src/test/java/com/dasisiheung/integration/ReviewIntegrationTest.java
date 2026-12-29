@@ -12,7 +12,7 @@ import com.dasisiheung.entity.member.Role;
 import com.dasisiheung.support.BookingScenario;
 import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.TestAccounts;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;

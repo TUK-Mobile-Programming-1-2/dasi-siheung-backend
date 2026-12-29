@@ -4,7 +4,7 @@ import com.dasisiheung.push.FcmPushSenderFactory;
 import com.dasisiheung.push.LoggingPushSender;
 import com.dasisiheung.push.PushProperties;
 import com.dasisiheung.push.PushSender;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;

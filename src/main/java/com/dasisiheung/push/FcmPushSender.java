@@ -1,8 +1,5 @@
 package com.dasisiheung.push;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +11,9 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * FCM HTTP v1 API 로 기기마다 한 건씩 보낸다.
@@ -99,15 +99,16 @@ public class FcmPushSender implements PushSender {
         JsonNode error;
         try {
             error = objectMapper.readTree(e.getResponseBodyAsString()).path("error");
-        } catch (JsonProcessingException | IllegalArgumentException parseFailure) {
+        } catch (JacksonException | IllegalArgumentException parseFailure) {
             return null;
         }
         for (JsonNode detail : error.path("details")) {
             if (detail.hasNonNull("errorCode")) {
-                return detail.get("errorCode").asText();
+                return detail.get("errorCode").asString();
             }
         }
-        return error.path("status").asText(null);
+        JsonNode status = error.path("status");
+        return status.isString() ? status.asString() : null;
     }
 
     /**

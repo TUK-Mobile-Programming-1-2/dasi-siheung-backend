@@ -15,8 +15,8 @@ import com.dasisiheung.support.ApplicationScenario;
 import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.SpaceScenario;
 import com.dasisiheung.support.TestAccounts;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -72,7 +72,7 @@ class MemberBlockIntegrationTest {
         String blockedAt = json(block(user, provider.id())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.id").value(provider.id()))
-                .andExpect(jsonPath("$.data.name").value("통합테스트"))).at("/data/blockedAt").asText();
+                .andExpect(jsonPath("$.data.name").value("통합테스트"))).at("/data/blockedAt").asString();
         assertThat(blockedAt).as("DB 에 저장되는 정밀도(마이크로초)까지만 내려간다")
                 .matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?");
         block(user, provider.id())
@@ -158,7 +158,7 @@ class MemberBlockIntegrationTest {
         unblock(me, first.id()).andExpect(status().isOk());
         String body = mockMvc.perform(get("/api/v1/members/me/blocks").header(HttpHeaders.AUTHORIZATION, me.bearer()))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(objectMapper.readTree(body).at("/data/content").findValuesAsText("id"))
+        assertThat(objectMapper.readTree(body).at("/data/content").findValuesAsString("id"))
                 .containsExactly(String.valueOf(second.id()));
     }
 

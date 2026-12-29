@@ -14,8 +14,8 @@ import com.dasisiheung.storage.LocalFileStorage;
 import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.TestAccounts;
 import com.dasisiheung.support.TestFiles;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -64,8 +64,8 @@ class PostPhotoIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.length()").value(2)));
         long firstId = photos.at("/0/id").asLong();
-        String firstUrl = photos.at("/0/url").asText();
-        String secondUrl = photos.at("/1/url").asText();
+        String firstUrl = photos.at("/0/url").asString();
+        String secondUrl = photos.at("/1/url").asString();
         assertThat(firstUrl).contains(LocalFileStorage.URL_PREFIX + "public/community/posts/" + postId + "/photos/")
                 .endsWith(".jpg");
         assertThat(secondUrl).endsWith(".png");

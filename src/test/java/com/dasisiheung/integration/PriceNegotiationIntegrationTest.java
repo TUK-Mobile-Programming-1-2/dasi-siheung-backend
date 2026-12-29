@@ -11,7 +11,7 @@ import com.dasisiheung.support.ApplicationFixtures;
 import com.dasisiheung.support.IntegrationTest;
 import com.dasisiheung.support.SpaceScenario;
 import com.dasisiheung.support.TestAccounts;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Set;

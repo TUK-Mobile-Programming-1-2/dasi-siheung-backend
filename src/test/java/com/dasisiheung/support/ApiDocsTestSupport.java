@@ -2,10 +2,9 @@ package com.dasisiheung.support;
 
 import com.dasisiheung.entity.member.Role;
 import com.dasisiheung.security.JwtTokenProvider;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * {@link ApiDocsTest} 테스트의 공통 기반. 실제 JWT 를 발급해 Authorization 헤더 예시까지 문서에 남긴다.
@@ -41,7 +40,7 @@ public abstract class ApiDocsTestSupport {
         return bearer(ADMIN_ID, Role.ADMIN);
     }
 
-    protected String json(Object body) throws JsonProcessingException {
+    protected String json(Object body) {
         return objectMapper.writeValueAsString(body);
     }
 }
